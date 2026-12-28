@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chess6x10 v2.4 Birthday Event Beta — Mugni</title>
+<style>
+:root{--bg:#101326;--panel:#202642;--line:#46527c;--accent:#a894ff;--text:#f4f2ff;--muted:#b9bfd8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#34345d,#101326 58%);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:20px 14px 45px}header{padding:12px 4px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(2.3rem,9vw,4.3rem);line-height:1;margin:8px 0}h1 span{color:var(--accent)}.muted{color:var(--muted)}
+nav,.controls,.modes,.row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+button,select{font:inherit}.tab,.action,select{border:1px solid var(--line);border-radius:11px;background:#1a1f36;color:var(--text);padding:10px 13px}
+.tab.active,.action{background:#6654a8;border-color:#a99bff;cursor:pointer;font-weight:750}.action.secondary,.tab{background:#1a1f36}.tab{cursor:pointer}
+.panel{background:linear-gradient(150deg,#202642,#191e35);border:1px solid var(--line);border-radius:18px;padding:15px;margin:12px 0}
+.layout{display:grid;grid-template-columns:minmax(0,610px) minmax(240px,1fr);gap:15px;align-items:start}
+.files{display:grid;grid-template-columns:repeat(6,1fr);margin-left:26px;text-align:center;color:var(--muted)}
+.boardrow{display:grid;grid-template-columns:22px 1fr;gap:4px}.ranks{display:grid;grid-template-rows:repeat(10,1fr);align-items:center;text-align:center;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(10,1fr);aspect-ratio:6/10;border:4px solid #414b70;border-radius:8px;overflow:hidden}
+.square{border:0;border-radius:0;min-width:0;display:grid;place-items:center;position:relative;padding:0;font-size:clamp(22px,6vw,45px);cursor:pointer}
+.light{background:#eee5d5}.dark{background:#6e7896}.selected{box-shadow:inset 0 0 0 4px #f2cb68}.target:after{content:"";width:22%;height:22%;border-radius:50%;background:#173d2b99;position:absolute}.capture:after{content:"";position:absolute;inset:3px;border:4px solid #d95d73;border-radius:50%}
+.white{color:white;text-shadow:1px 1px 2px #171727}.black{color:#171727;text-shadow:0 1px 1px #fff8}
+.status{font-weight:800;color:#f0c978;margin:12px 0}.log{max-height:230px;overflow:auto;background:#14192c;border-radius:10px;padding:10px;white-space:pre-wrap;font-family:monospace}
+.hidden{display:none}.clock{font-size:20px;font-weight:900;padding:6px 12px;border-radius:9px;background:#101629;border:1px solid var(--line);font-variant-numeric:tabular-nums}.clock.active{border-color:#f0c978;color:#f0c978}.square.light{background:var(--sq-light,#eee5d5)}.square.dark{background:var(--sq-dark,#6e7896)}.level{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.small{font-size:13px}.coach-result{padding:10px;border-radius:10px;background:#14192c;margin:8px 0}.coach-profile{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;background:#14192c;border:1px solid #514779;border-radius:13px;padding:12px;margin:8px 0}.coach-avatar{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;font-size:34px;background:linear-gradient(145deg,#463b75,#211d3c);border:1px solid #8876d6}.coach-elo{font-size:24px;font-weight:900;color:#c4b5fd}.coach-select{width:100%;margin:6px 0 10px}.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#55458e;margin-right:6px;font-weight:700}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.square{font-size:clamp(20px,7vw,40px)}}
+
+.event-banner{margin:18px 0;padding:18px;border:1px solid #d7b75c;border-radius:16px;background:linear-gradient(120deg,#251747,#5b438c 55%,#8a6a2c);box-shadow:0 8px 28px #0005}
+.event-banner h2{margin:0 0 6px;color:#ffe7a0;font-size:clamp(1.35rem,5vw,2rem)}
+.event-banner p{margin:5px 0;color:#fff4d4}
+.beta-tag{display:inline-block;border:1px solid #f3d77d;border-radius:999px;padding:3px 10px;color:#ffe7a0;font-size:.78rem;font-weight:800;letter-spacing:.06em}
+.event-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-top:12px}
+.event-cell{padding:10px;border-radius:10px;background:#160f2d99;border:1px solid #ffffff25}
+.event-cell b{display:block;color:#ffe7a0}
+.test-panel{margin-top:16px;padding:14px;border:1px solid #a894ff;border-radius:14px;background:#171b31}
+.test-panel textarea{width:100%;min-height:90px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:#101326;color:var(--text);padding:10px;font:inherit}
+.test-panel label{display:block;margin:8px 0}
+
+</head>
+<body><main>
+<header><div class="muted">VARIAN CATUR ORISINAL · VERSION 2.4</div><h1>CHESS<span>6×10</span></h1><div class="muted">by Mugni · 6 kolom × 10 baris · 12 bidak per pemain · v2.4.5 · BIRTHDAY BETA</div></header>
+<section class="event-banner">
+<span class="beta-tag">QUEEN TEAM · INTERNAL BETA TEST</span>
+<h2>♛ CHESS6x10 BIRTHDAY SPECIAL 2027</h2>
+<p><b>V.2.4 EVENT BIRTHDAY BETA</b> · Purple &amp; Gold Edition</p>
+<p>Event berlangsung <b>1–31 Januari 2027</b>. Puncak perayaan: <b>4 Januari 2027</b>.</p>
+<div class="event-grid">
+ <div class="event-cell"><b>1 Januari</b>Event dimulai</div>
+ <div class="event-cell"><b>2–3 Januari</b>Pengujian &amp; persiapan</div>
+ <div class="event-cell"><b>4 Januari</b>Birthday Peak</div>
+ <div class="event-cell"><b>5–31 Januari</b>Event berlanjut</div>
+</div>
+<p class="small">Build pengujian internal. Jangan dianggap sebagai rilis publik. Tidak ada turnamen dalam beta ini.</p>
+</section>
+<nav><button class="tab active" data-mode="bot">VS Bot</button><button class="tab" data-mode="pvp">Dua Pemain</button></nav>
+<section class="panel">
+<div class="level" id="levelBox"><b>Level Bot:</b><select id="level"><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option><option value="4">Extreme</option><option value="5">Impossible</option><option value="6">INSANE</option></select><span class="muted">Putih = Kamu · Hitam = Bot</span></div>
+<div class="level"><b>Waktu:</b><select id="timeControl"><option value="600">10 menit</option><option value="300">5 menit</option><option value="180">3 menit</option><option value="60">1 menit</option></select><span id="whiteClock" class="clock">10:00</span><span id="blackClock" class="clock">10:00</span></div>
+<div class="level"><b>Warna papan:</b><select id="boardTheme"><option value="classic">Klasik</option><option value="forest">Hutan</option><option value="ocean">Laut</option><option value="rose">Rose</option><option value="mono">Monokrom</option></select></div>
+<div class="layout"><div>
+<div class="files"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span></div>
+<div class="boardrow"><div class="ranks"><span>10</span><span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div><div id="board" class="board"></div></div>
+<div id="status" class="status">Giliran Putih</div><div id="hint" class="muted">Pilih bidak putih, lalu kotak tujuan.</div>
+<div class="controls"><button class="action secondary" id="undo">↶ Urungkan</button><button class="action secondary" id="reset">Mulai ulang</button><button class="action secondary" id="resign">🏳️ Nyerah</button><button class="action" id="analyze">🧠 Coach: Analisis</button></div>
+</div><aside><h3>Riwayat Langkah</h3><div id="log" class="log">Belum ada langkah.</div><h3>♟️ Chess Coach</h3>
+<label for="coachSelect"><b>Pilih Coach:</b></label>
+<select id="coachSelect" class="coach-select">
+<option value="mugni">Coach Mugni — 2005 Elo</option>
+<option value="queen">Coach Queen — 2378 Elo</option>
+</select>
+<div id="coachProfile" class="coach-profile">
+ <div class="coach-avatar" id="coachAvatar">♟️</div>
+ <div><b id="coachName">COACH MUGNI</b><div class="pill" id="coachTitle">FIRST CHAMPION</div><div class="coach-elo"><span id="coachElo">2005</span> <span class="small">ELO</span></div><div class="small muted" id="coachDescription">Spesialis strategi, pengembangan posisi, dan perencanaan permainan.</div></div>
+</div>
+<div id="coach" class="coach-result">Pilih coach, selesaikan beberapa langkah, lalu tekan Analisis untuk mendapat evaluasi.</div>
+<h3>🎓 Pelajaran Coach Mugni</h3><div id="lesson" class="coach-result"><b>Pelajaran 1 — Amankan Raja</b><p class="small muted">Di Chess6x10, Raja bisa ditangkap langsung. Sebelum memindahkan bidak, periksa apakah Raja sendiri berada dalam jangkauan lawan.</p><button class="action secondary" id="nextLesson">Pelajaran berikutnya →</button></div>
+<div class="level"><label for="pieceStyle">Gaya bidak:</label><select id="pieceStyle"><option value="classic">Klasik</option><option value="symbols">Simbol alternatif</option><option value="letters">Huruf</option></select></div>
+<p class="muted small">Raja harus dimakan untuk menang. Tidak ada skak atau skakmat. Prajurit promosi menjadi Knight atau Archer.</p></aside></div>
+</section>
+<p class="muted small">Aturan: Prajurit maju 1 dan makan diagonal; Raja 1 petak segala arah; Ratu = gerakan Ratu standar + lompatan Knight; Archer = gerakan Ratu standar; Knight = gerakan Rook standar. Hasil seri jika hanya dua Raja tersisa.</p>
+</main>
+<script>
+"use strict";
+const files="ABCDEF";
+const themes={classic:["#eee5d5","#6e7896"],forest:["#e8efd9","#547b59"],ocean:["#dcecf2","#477d9b"],rose:["#f7e0e8","#a85f7c"],mono:["#eeeeee","#666666"]};
+let clockStart=600, clocks={w:600,b:600}, clockTimer=null, clockStarted=false, clockSide="w", lessonIndex=0;
+
+const coachProfiles={
+ mugni:{
+  name:"COACH MUGNI",title:"FIRST CHAMPION",elo:"2005",avatar:"♟️",
+  description:"Spesialis strategi, pengembangan posisi, dan perencanaan permainan.",
+  opening:"Saya Coach Mugni. Mari kita bedah strategi dan rencana posisimu.",
+  focus:"strategi dan pengembangan posisi"
+ },
+ queen:{
+  name:"COACH QUEEN",title:"QUEEN OF CHESS",elo:"2378",avatar:"👑",
+  description:"Spesialis taktik, kombinasi serangan, dan membaca peluang.",
+  opening:"Saya Coach Queen. Mari kita cari peluang taktis dan kombinasi terbaik.",
+  focus:"taktik dan kombinasi serangan"
+ }
+};
+function selectedCoach(){
+ const id=document.getElementById("coachSelect")?.value||"mugni";
+ return coachProfiles[id]||coachProfiles.mugni;
+}
+function renderCoachProfile(){
+ const c=selectedCoach();
+ document.getElementById("coachName").textContent=c.name;
+ document.getElementById("coachTitle").textContent=c.title;
+ document.getElementById("coachElo").textContent=c.elo;
+ document.getElementById("coachAvatar").textContent=c.avatar;
+ document.getElementById("coachDescription").textContent=c.description;
+ document.getElementById("coach").textContent=c.opening;
+}
+
+const lessons=[
+["Amankan Raja","Di Chess6x10, Raja bisa ditangkap langsung. Sebelum melangkah, periksa apakah Raja sendiri berada dalam jangkauan lawan."],
+["Kenali nilai bidak","Ratu bernilai tinggi karena gabungan gerak Ratu dan Knight. Archer bergerak seperti Ratu standar, sedangkan Knight bergerak lurus seperti Rook."],
+["Jangan tinggalkan bidak","Sebelum memindahkan bidak, cek apakah petak tujuan dapat diserang lawan pada giliran berikutnya."],
+["Cari ancaman Raja","Cari jalur yang memungkinkan kamu menangkap Raja lawan. Ingat: Chess6x10 tidak memakai skak atau skakmat."],
+["Promosi Prajurit","Prajurit yang mencapai baris terakhir bisa dipromosikan menjadi Knight atau Archer. Pilih sesuai kebutuhan posisi."]
+];
+function updateClocks(){
+ const w=document.getElementById("whiteClock"),b=document.getElementById("blackClock");
+ if(!w||!b)return;
+ const fmt=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+ w.textContent=fmt(clocks.w);b.textContent=fmt(clocks.b);
+ w.classList.toggle("active",clockStarted&&clockSide==="w"&&!over);
+ b.classList.toggle("active",clockStarted&&clockSide==="b"&&!over);
+}
+function stopClock(){
+ if(clockTimer!==null){clearInterval(clockTimer);clockTimer=null;}
+}
+function startClock(){
+ if(clockTimer!==null||over)return;
+ clockTimer=setInterval(()=>{
+  if(over){stopClock();return;}
+  clocks[clockSide]=Math.max(0,clocks[clockSide]-1);
+  updateClocks();
+  if(clocks[clockSide]===0){
+   over=true;stopClock();
+   logs.push("Waktu habis — "+(clockSide==="w"?"Hitam":"Putih")+" menang.");
+   render();
+  }
+ },1000);
+}
+function renderLesson(){
+ const box=document.getElementById("lesson");
+ if(!box)return;
+ const item=lessons[lessonIndex];
+ box.innerHTML="<b>Pelajaran "+(lessonIndex+1)+" — "+item[0]+"</b><p class='small muted'>"+item[1]+"</p><button class='action secondary' id='nextLesson' "+(lessonIndex===lessons.length-1?"disabled":"")+">Pelajaran berikutnya →</button>";
+ const next=document.getElementById("nextLesson");
+ if(next)next.addEventListener("click",()=>{
+  if(lessonIndex<lessons.length-1){lessonIndex++;renderLesson();}
+ });
+}
+const glyphs={
+ classic:{K:"♔",Q:"♕",A:"♗",N:"♜",P:"♟",k:"♚",q:"♛",a:"♝",n:"♜",p:"♟"},
+ symbols:{K:"♔",Q:"✦",A:"◆",N:"▤",P:"●",k:"♚",q:"✧",a:"◇",n:"▥",p:"○"},
+ letters:{K:"K",Q:"Q",A:"A",N:"N",P:"P",k:"K",q:"Q",a:"A",n:"N",p:"P"}
+};
+const initial=[..."anqkna",..."pppppp",...Array(36).fill("."),..."PPPPPP",..."ANQKNA"];
+let board=initial.slice(),turn="w",mode="bot",selected=-1,legal=[],history=[],logs=[],records=[],over=false,busy=false;
+const idx=(r,c)=>r*6+c,rc=i=>[Math.floor(i/6),i%6],coord=i=>files[rc(i)[1]]+(10-rc(i)[0]),side=p=>p==="."?null:(p===p.toUpperCase()?"w":"b"),inside=(r,c)=>r>=0&&r<10&&c>=0&&c<6;
+const qdirs=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]],rdirs=[[-1,0],[1,0],[0,-1],[0,1]],jumps=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const value={P:100,N:500,A:650,Q:900,K:20000};
+function moves(b,from,s){
+ const p=b[from],k=p.toUpperCase(),[r,c]=rc(from),out=[];
+ const add=(y,x)=>{if(!inside(y,x))return;const t=idx(y,x);if(side(b[t])!==s)out.push(t);};
+ function ray(ds){for(const [dr,dc] of ds){let y=r+dr,x=c+dc;while(inside(y,x)){const t=idx(y,x);if(side(b[t])===s)break;out.push(t);if(b[t]!==".")break;y+=dr;x+=dc;}}}
+ if(k==="P"){const d=s==="w"?-1:1,y=r+d;if(inside(y,c)&&b[idx(y,c)]===".")out.push(idx(y,c));for(const dc of [-1,1]){const yy=r+d,xx=c+dc;if(inside(yy,xx)&&side(b[idx(yy,xx)])===(s==="w"?"b":"w") )out.push(idx(yy,xx));}}
+ if(k==="K"){for(const [dr,dc] of qdirs)add(r+dr,c+dc);}
+ if(k==="A")ray(qdirs);
+ if(k==="N")ray(rdirs);
+ if(k==="Q"){ray(qdirs);for(const [dr,dc] of jumps)add(r+dr,c+dc);}
+ return [...new Set(out)];
+}
+function allMoves(b,s){const a=[];for(let i=0;i<60;i++)if(side(b[i])===s)for(const t of moves(b,i,s))a.push([i,t]);return a;}
+function snapshot(){history.push({board:board.slice(),turn,logs:logs.slice(),records:records.slice(),over});}
+function applyTo(b,f,t,s,promo){const nb=b.slice(),piece=nb[f],capt=nb[t];nb[f]=".";nb[t]=promo?(s==="w"?promo.toUpperCase():promo.toLowerCase()):piece;return {board:nb,captured:capt,piece};}
+function finishCheck(){if(!board.includes("K")||!board.includes("k"))over=true;const nonKings=board.filter(x=>x!=="."&&x.toUpperCase()!=="K");if(nonKings.length===0){over=true;logs.push("Hasil: seri — hanya dua Raja tersisa.");}}
+function notation(piece,captured,to){return (piece.toUpperCase()==="P"?"":piece.toUpperCase())+(captured!=="."?"x":"")+coord(to)+(captured.toUpperCase()==="K"?"#":"");}
+function doMove(from,to,promo=null){
+ const p=board[from],capt=board[to],s=turn;const result=applyTo(board,from,to,s,promo);board=result.board;
+ const [r]=rc(to);
+ if(p.toUpperCase()==="P"&&((s==="w"&&r===0)||(s==="b"&&r===9))&&!promo)board[to]=s==="w"?"N":"n";
+ const san=notation(p,capt,to);logs.push((Math.floor(records.length/2)+1)+(s==="w"?". ":"... ")+san);
+ records.push({side:s,from,to,piece:p,captured:capt,notation:san,before:history[history.length-1]?.board||null,after:board.slice()});
+ turn=s==="w"?"b":"w";clockSide=turn;selected=-1;legal=[];finishCheck();if(over)stopClock();updateClocks();render();
+}
+function render(){
+ const el=document.getElementById("board");el.innerHTML="";
+ const glyph=glyphs[document.getElementById("pieceStyle").value];
+ for(let i=0;i<60;i++){const [r,c]=rc(i),x=document.createElement("button");x.className="square "+((r+c)%2?"dark":"light");if(i===selected)x.classList.add("selected");if(legal.includes(i))x.classList.add(board[i]==="."?"target":"capture");x.setAttribute("aria-label",coord(i)+" "+(board[i]==="."?"kosong":board[i]));if(board[i]!=="."){const span=document.createElement("span");span.className=side(board[i])==="w"?"white":"black";span.textContent=glyph[board[i]];x.append(span);}x.onclick=()=>tap(i);el.append(x);}
+ document.getElementById("status").textContent=over?"Permainan selesai":busy?"Bot sedang berpikir…":`Giliran ${turn==="w"?"Putih":"Hitam"}`;
+ document.getElementById("hint").textContent=over?"Tekan Mulai ulang untuk bermain lagi.":busy?"Bot sedang memilih langkah.":`Pilih bidak ${turn==="w"?"Putih":"Hitam"}, lalu kotak tujuan.`;
+ document.getElementById("log").textContent=logs.join("\n")||"Belum ada langkah.";document.getElementById("undo").disabled=!history.length||busy;
+}
+function tap(i){
+ if(over||busy||(mode==="bot"&&turn==="b"))return;
+ if(selected>=0&&legal.includes(i)){
+  const p=board[selected],r=rc(i)[0];
+  if(p.toUpperCase()==="P"&&((turn==="w"&&r===0)||(turn==="b"&&r===9))){
+   const choice=prompt("Promosi Prajurit: ketik N untuk Knight atau A untuk Archer","N");
+   if(!choice)return;const promo=choice.trim().toUpperCase();if(!["N","A"].includes(promo)){alert("Pilih N atau A.");return;}
+   snapshot();doMove(selected,i,promo);if(!over&&mode==="bot")setTimeout(botMove,180);return;
+  }
+  snapshot();doMove(selected,i);if(!over&&mode==="bot")setTimeout(botMove,180);return;
+ }
+ if(side(board[i])===turn){if(!clockStarted){clockStarted=true;clockSide=turn;startClock();}selected=i;legal=moves(board,i,turn);}else{selected=-1;legal=[];}render();
+}
+function evaluate(b){let score=0;for(const p of b)if(p!==".")score+=(side(p)==="b"?1:-1)*(value[p.toUpperCase()]||0);return score;}
+function search(b,s,depth,alpha,beta){
+ const ms=allMoves(b,s);if(!b.includes("K"))return 99999;if(!b.includes("k"))return -99999;if(depth===0||!ms.length)return evaluate(b);
+ const max=s==="b";let best=max?-Infinity:Infinity;
+ for(const [f,t] of ms){const {board:nb,captured}=applyTo(b,f,t,s);const [r]=rc(t);if(nb[t].toUpperCase()==="P"&&((s==="w"&&r===0)||(s==="b"&&r===9)))nb[t]=s==="w"?"N":"n";
+  let score=captured.toUpperCase()==="K"?(max?99999:-99999):search(nb,s==="b"?"w":"b",depth-1,alpha,beta);
+  if(max){best=Math.max(best,score);alpha=Math.max(alpha,best);}else{best=Math.min(best,score);beta=Math.min(beta,best);}if(beta<=alpha)break;
+ }return best;
+}
+function botMove(){
+ if(over||mode!=="bot")return;busy=true;render();
+ setTimeout(()=>{const level=+document.getElementById("level").value,ms=allMoves(board,"b");if(!ms.length){busy=false;over=true;render();return;}
+ const depth=[0,1,1,2,2,3,3][level],ranked=[];
+ for(const [f,t] of ms){const {board:nb,captured}=applyTo(board,f,t,"b");const [r]=rc(t);if(nb[t].toUpperCase()==="P"&&r===9)nb[t]="n";const score=captured.toUpperCase()==="K"?99999:search(nb,"w",depth,-Infinity,Infinity);ranked.push({f,t,score});}
+ ranked.sort((a,b)=>b.score-a.score);let pool=level===1?ranked.slice(0,Math.min(8,ranked.length)):level===2?ranked.slice(0,Math.min(4,ranked.length)):level===3?ranked.slice(0,3):level===6?ranked.slice(0,1):ranked.slice(0,1);
+ const chosen=pool[Math.floor(Math.random()*pool.length)];busy=false;snapshot();doMove(chosen.f,chosen.t);},160);
+}
+function rateMove(rec){
+ const gain=(value[rec.captured.toUpperCase()]||0),pval=value[rec.piece.toUpperCase()]||100;
+ const before=rec.before||[],after=rec.after;
+ const ownSide=rec.side, enemy=ownSide==="w"?"b":"w";
+ const enemyKing=after.indexOf(enemy==="w"?"K":"k");
+ let rating="Good",why="Langkah legal dan mempertahankan permainan.";
+ if(rec.captured.toUpperCase()==="K")return ["Brilliant","Menang dengan menangkap Raja lawan."];
+ if(gain>=650){rating="Brilliant";why="Kamu mendapatkan bidak bernilai tinggi.";}
+ else if(gain>=450){rating="Best";why="Kamu memenangkan bidak penting.";}
+ else if(gain>=100){rating="Excellent";why="Pertukaran ini memberi keuntungan materi.";}
+ else {
+  const attacked=allMoves(after,enemy).some(([f,t])=>t===rec.to);
+  if(attacked&&pval>=500){rating="Mistake";why="Bidak bernilai tinggi yang baru dipindahkan dapat dimakan lawan.";}
+  else if(attacked&&pval>=100){rating="Inaccuracy";why="Bidak yang baru dipindahkan berada dalam jangkauan lawan.";}
+  else if(rec.captured!=="."){rating="Good";why="Pertukaran dilakukan tanpa kehilangan Raja.";}
+ }
+ // A simple tactical look-ahead: whether the move leaves an immediate king capture available.
+ if(enemyKing>=0&&allMoves(after,ownSide).some(([f,t])=>t===enemyKing)){rating="Brilliant";why="Langkah ini membuka kesempatan menangkap Raja lawan pada giliran berikutnya.";}
+ return [rating,why];
+}
+function analyze(){
+ const coach=selectedCoach();
+ const box=document.getElementById("coach");if(!records.length){box.textContent="Belum ada langkah untuk dianalisis. Mainkan beberapa langkah terlebih dahulu.";return;}
+ let html=`<b>${coach.name} · ${coach.title}</b><div class="small muted">${coach.elo} Elo · Fokus: ${coach.focus}</div><p>${records.length} langkah dianalisis. ${coach.opening} Penilaian memakai heuristik materi dan ancaman langsung sesuai aturan Chess6x10.</p>`;
+ records.forEach((rec,i)=>{const [rating,why]=rateMove(rec);html+=`<div class="coach-result"><span class="pill">${rating}</span><b>${i+1}. ${rec.side==="w"?"Putih":"Hitam"}: ${rec.notation}</b><div class="small muted">${why}</div></div>`;});
+ const best=allMoves(board,turn).map(([f,t])=>{const {board:nb,captured}=applyTo(board,f,t,turn);const [r]=rc(t);if(nb[t].toUpperCase()==="P"&&((turn==="w"&&r===0)||(turn==="b"&&r===9)))nb[t]=turn==="w"?"N":"n";return {f,t,score:captured.toUpperCase()===(turn==="w"?"k":"K")?99999:evaluate(nb)*(turn==="b"?1:-1)};}).sort((a,b)=>b.score-a.score)[0];
+ if(best)html+=`<div class="coach-result"><b>💡 Saran dari ${coach.name}:</b><br>${coord(best.f)} → ${coord(best.t)}<div class="small muted">Saran sederhana berdasarkan nilai materi; bukan jaminan langkah terbaik secara strategis.</div></div>`;
+ box.innerHTML=html;
+}
+document.getElementById("analyze").onclick=analyze;
+document.getElementById("coachSelect").addEventListener("change",renderCoachProfile);
+document.getElementById("boardTheme").addEventListener("change",e=>{
+ const pair=themes[e.target.value]||themes.classic;
+ document.documentElement.style.setProperty("--sq-light",pair[0]);
+ document.documentElement.style.setProperty("--sq-dark",pair[1]);
+});
+document.getElementById("timeControl").addEventListener("change",e=>{
+ clockStart=Number(e.target.value)||600;
+ stopClock();clocks={w:clockStart,b:clockStart};clockStarted=false;clockSide=turn;
+ updateClocks();
+});
+document.getElementById("resign").addEventListener("click",()=>{
+ if(over)return;
+ over=true;stopClock();
+ logs.push((turn==="w"?"Putih":"Hitam")+" menyerah — "+(turn==="w"?"Hitam":"Putih")+" menang.");
+ selected=-1;legal=[];render();
+});
+document.getElementById("pieceStyle").onchange=render;
+document.getElementById("reset").onclick=()=>{stopClock();board=initial.slice();turn="w";selected=-1;legal=[];history=[];logs=[];records=[];over=false;busy=false;clocks={w:clockStart,b:clockStart};clockStarted=false;clockSide="w";renderCoachProfile();updateClocks();render();};
+document.getElementById("undo").onclick=()=>{if(!history.length||busy)return;const h=history.pop();board=h.board;turn=h.turn;logs=h.logs;records=h.records;over=h.over;selected=-1;legal=[];if(mode==="bot"&&turn==="b"&&history.length){const h2=history.pop();board=h2.board;turn=h2.turn;logs=h2.logs;records=h2.records;over=h2.over;}render();};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("levelBox").classList.toggle("hidden",mode!=="bot");document.getElementById("reset").click();});
+renderLesson();renderCoachProfile();updateClocks();render();
+</script></body></html>
